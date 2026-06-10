@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Abstandsanalyse: Pronomen / Nomen</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+      :root {
+        --ink: #1b1a17;
+        --paper: #f6f4ee;
+        --panel: #fffdf8;
+        --line: #d8d3c6;
+        --muted: #6e6a5f;
+        --accent: #7a3b2e;
+        --accent-soft: #efe2dc;
+        --hit: #2f5d50;
+        --warn: #9a6b1f;
+        --none: #9a9488;
+        --mono: "SF Mono", ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--serif);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 48px 24px 96px;
+      }
+
+      header {
+        border-bottom: 2px solid var(--ink);
+        padding-bottom: 20px;
+        margin-bottom: 32px;
+      }
+      .eyebrow {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 10px;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 42px);
+        line-height: 1.05;
+        margin: 0;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .lede {
+        color: var(--muted);
+        max-width: 60ch;
+        margin: 14px 0 0;
+        font-size: 16px;
+      }
+
+      .grid-sep {
+        display: grid;
+        gap: 28px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 2px;
+      }
+      .panel-pad {
+        padding: 22px 22px;
+      }
+
+      .drop {
+        border: 1.5px dashed var(--line);
+        border-radius: 2px;
+        background: var(--panel);
+        padding: 40px 24px;
+        text-align: center;
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .drop:hover,
+      .drop.over {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .drop h2 {
+        margin: 0 0 6px;
+        font-size: 19px;
+        font-weight: 600;
+      }
+      .drop p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .drop .fmt {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-top: 14px;
+      }
+      input[type="file"] {
+        display: none;
+      }
+
+      .settings {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+        margin-top: 6px;
+      }
+      label.field {
+        display: block;
+      }
+      .lbl {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      select,
+      input[type="text"] {
+        width: 100%;
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: #fff;
+        color: var(--ink);
+      }
+      select:focus,
+      input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+        border-color: var(--accent);
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 6px 2px 0;
+      }
+
+      .btn {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        background: var(--ink);
+        color: var(--paper);
+        border: none;
+        padding: 12px 22px;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .btn:hover {
+        background: var(--accent);
+      }
+      .btn:disabled {
+        background: var(--none);
+        cursor: not-allowed;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      .btn.ghost:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: transparent;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 18px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 0;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        overflow: hidden;
+        background: var(--panel);
+      }
+      .stat {
+        padding: 18px 16px;
+        border-right: 1px solid var(--line);
+      }
+      .stat:last-child {
+        border-right: none;
+      }
+      .stat .v {
+        font-family: var(--mono);
+        font-size: 26px;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .stat .k {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .tablewrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--panel);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        position: sticky;
+        top: 0;
+        background: var(--panel);
+        border-bottom: 2px solid var(--ink);
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      td.num,
+      th.num {
+        font-family: var(--mono);
+        text-align: right;
+        white-space: nowrap;
+        width: 1%;
+      }
+      td.dist {
+        font-family: var(--mono);
+        font-weight: 600;
+      }
+      .beleg {
+        max-width: 560px;
+      }
+      mark.ctrl {
+        background: var(--accent-soft);
+        color: var(--accent);
+        padding: 0 2px;
+        border-radius: 2px;
+        font-weight: 600;
+      }
+      mark.tgt {
+        background: #dfe9e3;
+        color: var(--hit);
+        padding: 0 2px;
+        border-radius: 2px;
+        font-weight: 600;
+      }
+      .tag {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        padding: 2px 7px;
+        border-radius: 2px;
+        white-space: nowrap;
+      }
+      .tag.hit {
+        background: #dfe9e3;
+        color: var(--hit);
+      }
+      .tag.warn {
+        background: #f2e6cf;
+        color: var(--warn);
+      }
+      .tag.none {
+        background: #eceae3;
+        color: var(--none);
+      }
+
+      .note {
+        font-size: 13px;
+        color: var(--muted);
+        background: var(--accent-soft);
+        border-left: 3px solid var(--accent);
+        padding: 12px 16px;
+        border-radius: 0 2px 2px 0;
+      }
+      .note b {
+        color: var(--accent);
+      }
+      .hidden {
+        display: none;
+      }
+      .err {
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+      footer {
+        margin-top: 40px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <p class="eyebrow">Korpusanalyse | Kongruenz</p>
+        <h1>Abstand zwischen Nomen&nbsp;und&nbsp;Pronomen</h1>
+        <p class="lede">Lade eine Excel- oder CSV-Datei hoch. Das Tool zählt pro Beleg, wie viele Wörter zwischen dem Controller (Nomen) und dem nächstgelegenen passenden Target (Pronomen) stehen. Alles läuft lokal im Browser, es werden keine Daten hochgeladen.</p>
+      </header>
+
+      <div class="grid-sep">
+        <!-- Upload -->
+        <div class="drop" id="drop">
+          <h2>Datei ablegen oder auswählen</h2>
+          <p>Die Spalten werden nach dem Einlesen zugeordnet.</p>
+          <p class="fmt">.xlsx | .xls | .csv | .tsv</p>
+          <input type="file" id="file" accept=".xlsx,.xls,.csv,.tsv,.txt" />
+        </div>
+        <p class="err hidden" id="err"></p>
+
+        <!-- Settings -->
+        <div class="panel panel-pad hidden" id="cfg">
+          <div class="settings">
+            <label class="field">
+              <span class="lbl">Spalte „Beleg“ (Text)</span>
+              <select id="colBeleg"></select>
+            </label>
+            <label class="field">
+              <span class="lbl">Spalte „Pronomen-Typ“</span>
+              <select id="colPtyp"></select>
+              <p class="hint">Optional: leer lassen, um jeden Pronomen-Typ zu erlauben.</p>
+            </label>
+            <label class="field">
+              <span class="lbl">Controller (Nomen)</span>
+              <input type="text" id="ctrl" value="Opfer, Opfers" />
+              <p class="hint">Kommagetrennt, Groß-/Kleinschreibung egal.</p>
+            </label>
+            <label class="field">
+              <span class="lbl">Zählweise</span>
+              <select id="mode">
+                <option value="exkl">Wörter dazwischen (exklusiv)</option>
+                <option value="inkl">Positionsdifferenz (inklusiv)</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions">
+            <button class="btn" id="run">Abstände berechnen</button>
+            <button class="btn ghost hidden" id="dl">Als CSV speichern</button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats hidden" id="stats"></div>
+
+        <!-- Note -->
+        <div class="note hidden" id="warnNote">
+          <b>Hinweis:</b> Bei <b>PDEM / PRELAT / PPOS</b> sind Wortformen wie <i>der/die/das/ihr</i>
+          zugleich normale Artikel. Der nächstgelegene Treffer ist meist, aber nicht garantiert das echte Pronomen, diese Zeilen sind mit „prüfen“ markiert.
+        </div>
+
+        <!-- Table -->
+        <div class="tablewrap hidden" id="tablewrap">
+          <table id="tbl">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <footer>Lokale Verarbeitung im Browser | SheetJS für Excel | keine Server-Übertragung</footer>
+    </div>
+
+    <script>
+      /* ---------- Pronomen-Wortformen je Typ ---------- */
+      const PRON = {
+        PPER: ["er", "sie", "es", "ihn", "ihm", "ihr", "ihrer"],
+        PPOS: ["sein", "seine", "seinem", "seinen", "seiner", "seines", "ihr", "ihre", "ihrem", "ihren", "ihrer", "ihres"],
+        PDEM: ["der", "die", "das", "dem", "den", "dessen", "deren", "denen"],
+        PRELAT: ["der", "die", "das", "dem", "den", "dessen", "deren", "denen", "welcher", "welche", "welches"],
+        PRELATIV: ["der", "die", "das", "dem", "den", "dessen", "deren", "denen", "welcher", "welche", "welches"],
+        PINDEFINIT: ["man", "jemand", "niemand", "einer", "eine", "eines", "einem", "einen", "keiner", "etwas", "alle", "jeder"],
+      };
+      const ALL_PRON = [...new Set(Object.values(PRON).flat())];
+      const CHECK_TYPES = new Set(["PDEM", "PRELAT", "PRELATIV", "PPOS"]); // fehleranfällig > "prüfen"
+
+      let rows = [],
+        headers = [],
+        results = [];
+
+      /* ---------- Datei einlesen ---------- */
+      const $ = (id) => document.getElementById(id);
+      const drop = $("drop"),
+        fileInput = $("file");
+
+      drop.addEventListener("click", () => fileInput.click());
+      ["dragover", "dragenter"].forEach((e) =>
+        drop.addEventListener(e, (ev) => {
+          ev.preventDefault();
+          drop.classList.add("over");
+        }),
+      );
+      ["dragleave", "drop"].forEach((e) =>
+        drop.addEventListener(e, (ev) => {
+          ev.preventDefault();
+          drop.classList.remove("over");
+        }),
+      );
+      drop.addEventListener("drop", (ev) => {
+        if (ev.dataTransfer.files[0]) handleFile(ev.dataTransfer.files[0]);
+      });
+      fileInput.addEventListener("change", (ev) => {
+        if (ev.target.files[0]) handleFile(ev.target.files[0]);
+      });
+
+      function showErr(msg) {
+        const e = $("err");
+        e.textContent = msg;
+        e.classList.remove("hidden");
+      }
+      function clearErr() {
+        $("err").classList.add("hidden");
+      }
+
+      function handleFile(file) {
+        clearErr();
+        const reader = new FileReader();
+        const name = file.name.toLowerCase();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: "array" });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, blankrows: false, defval: "" });
+            if (!aoa.length) {
+              showErr("Die Datei enthält keine Daten.");
+              return;
+            }
+            headers = aoa[0].map((h, i) => String(h).trim() || "Spalte " + (i + 1));
+            rows = aoa.slice(1).filter((r) => r.some((c) => String(c).trim() !== ""));
+            setupConfig();
+          } catch (err) {
+            showErr("Datei konnte nicht gelesen werden: " + err.message);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      /* ---------- Spaltenauswahl vorbereiten ---------- */
+      function setupConfig() {
+        const b = $("colBeleg"),
+          p = $("colPtyp");
+        b.innerHTML = "";
+        p.innerHTML = "<option value='-1'>— keine —</option>";
+        headers.forEach((h, i) => {
+          b.insertAdjacentHTML("beforeend", `<option value="${i}">${escapeHtml(h)}</option>`);
+          p.insertAdjacentHTML("beforeend", `<option value="${i}">${escapeHtml(h)}</option>`);
+        });
+        // "Beleg" / "Pronomen" automatisch vorauswählen
+        const bi = headers.findIndex((h) => /beleg|text|satz/i.test(h));
+        const pi = headers.findIndex((h) => /pronom/i.test(h));
+        b.value = bi >= 0 ? bi : headers.length > 1 ? 1 : 0;
+        if (pi >= 0) p.value = pi;
+        $("cfg").classList.remove("hidden");
+      }
+
+      /* ---------- Tokeeeen yeh & Abstand ---------- */
+      function tokenize(text) {
+        return String(text).match(/[A-Za-zÄÖÜäöüß]+/g) || [];
+      }
+      function distance(text, ptyp, ctrlSet, mode) {
+        const toks = tokenize(text).map((w) => w.toLowerCase());
+        const ctrlPos = [];
+        toks.forEach((w, i) => {
+          if (ctrlSet.has(w)) ctrlPos.push(i);
+        });
+        if (!ctrlPos.length) return { gap: null, reason: "kein Controller" };
+
+        let cands;
+        if (ptyp && PRON[ptyp]) cands = new Set(PRON[ptyp]);
+        else cands = new Set(ALL_PRON); // kein/unbekannter Typ -> alle erlauben
+
+        const pronPos = [];
+        toks.forEach((w, i) => {
+          if (cands.has(w)) pronPos.push(i);
+        });
+        if (!pronPos.length) return { gap: null, reason: "kein Pronomen" };
+
+        let best = null,
+          bc = null,
+          bp = null;
+        for (const c of ctrlPos)
+          for (const pp of pronPos) {
+            if (pp === c) continue;
+            const d = Math.abs(pp - c);
+            const gap = mode === "inkl" ? d : d - 1;
+            if (best === null || gap < best) {
+              best = gap;
+              bc = c;
+              bp = pp;
+            }
+          }
+        return { gap: best, ctrlIdx: bc, pronIdx: bp };
+      }
+
+      /* ---------- Berechnen ---------- */
+      $("run").addEventListener("click", run);
+      function run() {
+        const ci = +$("colBeleg").value;
+        const pi = +$("colPtyp").value;
+        const mode = $("mode").value;
+        const ctrlSet = new Set(
+          $("ctrl")
+            .value.split(",")
+            .map((s) => s.trim().toLowerCase())
+            .filter(Boolean),
+        );
+        if (!ctrlSet.size) {
+          showErr("Bitte mindestens ein Controller-Wort angeben.");
+          return;
+        }
+        clearErr();
+
+        results = rows.map((r, idx) => {
+          const text = r[ci] ?? "";
+          const ptypRaw =
+            pi >= 0
+              ? String(r[pi] ?? "")
+                  .trim()
+                  .toUpperCase()
+              : "";
+          const ptyp = PRON[ptypRaw] ? ptypRaw : "";
+          const d = distance(text, ptyp, ctrlSet, mode);
+          let status = "hit";
+          if (d.gap === null) status = "none";
+          else if (CHECK_TYPES.has(ptypRaw)) status = "warn";
+          return { n: idx + 1, text, ptyp: ptypRaw, gap: d.gap, ctrlIdx: d.ctrlIdx, pronIdx: d.pronIdx, reason: d.reason, status };
+        });
+
+        renderStats();
+        renderTable();
+        $("dl").classList.remove("hidden");
+        $("warnNote").classList.toggle("hidden", !results.some((r) => r.status === "warn"));
+      }
+
+      /* ---------- Statistik ---------- */
+      function renderStats() {
+        const vals = results.filter((r) => r.gap !== null).map((r) => r.gap);
+        const mean = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+        const sorted = [...vals].sort((a, b) => a - b);
+        const median = sorted.length ? (sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2) : 0;
+        const cells = [
+          ["Belege", results.length],
+          ["mit Treffer", vals.length],
+          ["ohne Treffer", results.length - vals.length],
+          ["Mittelwert", vals.length ? mean.toFixed(2) : "–"],
+          ["Median", vals.length ? median : "–"],
+          ["Min / Max", vals.length ? `${Math.min(...vals)} / ${Math.max(...vals)}` : "–"],
+        ];
+        $("stats").innerHTML = cells.map(([k, v]) => `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+        $("stats").classList.remove("hidden");
+      }
+
+      /* ---------- Tabelle ---------- */
+      function renderTable() {
+        const thead = $("tbl").querySelector("thead");
+        const tbody = $("tbl").querySelector("tbody");
+        thead.innerHTML = `<tr>
+    <th class="num">#</th><th class="num">Abstand</th><th>Pron.-Typ</th>
+    <th>Status</th><th>Beleg</th></tr>`;
+        tbody.innerHTML = results
+          .map((r) => {
+            const tag = r.status === "hit" ? `<span class="tag hit">Treffer</span>` : r.status === "warn" ? `<span class="tag warn">prüfen</span>` : `<span class="tag none">kein ${r.reason === "kein Controller" ? "Nomen" : "Pronomen"}</span>`;
+            const gap = r.gap === null ? "—" : r.gap;
+            return `<tr>
+      <td class="num">${r.n}</td>
+      <td class="num dist">${gap}</td>
+      <td>${escapeHtml(r.ptyp || "—")}</td>
+      <td>${tag}</td>
+      <td class="beleg">${highlight(r)}</td>
+    </tr>`;
+          })
+          .join("");
+        $("tablewrap").classList.remove("hidden");
+      }
+
+      /* markiert Controller + Target im Originaltext */
+      function highlight(r) {
+        if (r.gap === null) return escapeHtml(truncate(r.text));
+        const re = /[A-Za-zÄÖÜäöüß]+/g;
+        let m,
+          idx = 0,
+          out = "",
+          last = 0;
+        while ((m = re.exec(r.text)) !== null) {
+          out += escapeHtml(r.text.slice(last, m.index));
+          let w = escapeHtml(m[0]);
+          if (idx === r.ctrlIdx) w = `<mark class="ctrl">${w}</mark>`;
+          else if (idx === r.pronIdx) w = `<mark class="tgt">${w}</mark>`;
+          out += w;
+          last = m.index + m[0].length;
+          idx++;
+        }
+        out += escapeHtml(r.text.slice(last));
+        return out;
+      }
+
+      /* ---------- CSV-Export ---------- */
+      $("dl").addEventListener("click", () => {
+        const head = ["Nr", "Pronomen_Typ", "Abstand_Woerter", "Status", "Beleg"];
+        const lines = [head, ...results.map((r) => [r.n, r.ptyp || "", r.gap === null ? "" : r.gap, r.status === "hit" ? "Treffer" : r.status === "warn" ? "pruefen" : "kein Treffer", r.text])];
+        const csv = "\uFEFF" + lines.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "abstand_ergebnis.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      /* ---------- Helfer ---------- */
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      }
+      function truncate(s, n = 300) {
+        s = String(s);
+        return s.length > n ? s.slice(0, n) + "…" : s;
+      }
+    </script>
+  </body>
+</html>
