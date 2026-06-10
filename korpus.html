@@ -36,7 +36,6 @@
         margin: 0 auto;
         padding: 48px 24px 96px;
       }
-
       header {
         border-bottom: 2px solid var(--ink);
         padding-bottom: 20px;
@@ -59,25 +58,22 @@
       }
       .lede {
         color: var(--muted);
-        max-width: 60ch;
+        max-width: 62ch;
         margin: 14px 0 0;
         font-size: 16px;
       }
-
       .grid-sep {
         display: grid;
         gap: 28px;
       }
-
       .panel {
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 2px;
       }
       .panel-pad {
-        padding: 22px 22px;
+        padding: 22px;
       }
-
       .drop {
         border: 1.5px dashed var(--line);
         border-radius: 2px;
@@ -115,7 +111,6 @@
       input[type="file"] {
         display: none;
       }
-
       .settings {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -155,7 +150,6 @@
         color: var(--muted);
         margin: 6px 2px 0;
       }
-
       .btn {
         font-family: var(--mono);
         font-size: 12px;
@@ -193,7 +187,6 @@
         align-items: center;
         margin-top: 18px;
       }
-
       .stats {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -224,7 +217,6 @@
         color: var(--muted);
         margin-top: 4px;
       }
-
       .tablewrap {
         overflow-x: auto;
         border: 1px solid var(--line);
@@ -264,12 +256,8 @@
         white-space: nowrap;
         width: 1%;
       }
-      td.dist {
-        font-family: var(--mono);
-        font-weight: 600;
-      }
       .beleg {
-        max-width: 560px;
+        max-width: 520px;
       }
       mark.ctrl {
         background: var(--accent-soft);
@@ -285,6 +273,61 @@
         border-radius: 2px;
         font-weight: 600;
       }
+      mark.tgt.off {
+        background: #eceae3;
+        color: var(--none);
+        text-decoration: line-through;
+        font-weight: 400;
+      }
+      .prons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        font-family: var(--mono);
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 8px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: #fff;
+        cursor: pointer;
+        user-select: none;
+        transition:
+          border-color 0.12s,
+          background 0.12s,
+          color 0.12s;
+      }
+      .chip:hover {
+        border-color: var(--accent);
+      }
+      .chip.on {
+        background: #dfe9e3;
+        border-color: #bcd3ca;
+        color: var(--hit);
+      }
+      .chip.off {
+        background: #f1efe9;
+        color: var(--none);
+        text-decoration: line-through;
+      }
+      .chip .d {
+        font-weight: 600;
+      }
+      .chip .box {
+        width: 9px;
+        height: 9px;
+        border: 1px solid currentColor;
+        border-radius: 1px;
+        display: inline-block;
+      }
+      .chip.on .box {
+        background: var(--hit);
+        border-color: var(--hit);
+      }
       .tag {
         font-family: var(--mono);
         font-size: 10px;
@@ -292,10 +335,6 @@
         padding: 2px 7px;
         border-radius: 2px;
         white-space: nowrap;
-      }
-      .tag.hit {
-        background: #dfe9e3;
-        color: var(--hit);
       }
       .tag.warn {
         background: #f2e6cf;
@@ -305,7 +344,6 @@
         background: #eceae3;
         color: var(--none);
       }
-
       .note {
         font-size: 13px;
         color: var(--muted);
@@ -341,11 +379,10 @@
       <header>
         <p class="eyebrow">Korpusanalyse | Kongruenz</p>
         <h1>Abstand zwischen Nomen&nbsp;und&nbsp;Pronomen</h1>
-        <p class="lede">Lade eine Excel- oder CSV-Datei hoch. Das Tool zählt pro Beleg, wie viele Wörter zwischen dem Controller (Nomen) und dem nächstgelegenen passenden Target (Pronomen) stehen. Alles läuft lokal im Browser, es werden keine Daten hochgeladen.</p>
+        <p class="lede">Lade eine Excel- oder CSV-Datei hoch. Das Tool findet pro Beleg <b>alle</b> formal passenden Pronomen (Typ aus der Pronomen-Spalte) und misst für jedes den Wortabstand zum nächstgelegenen Controller. Pronomen, die sich nicht auf das Nomen beziehen, kannst du je Beleg abwählen, Statistik und Export rechnen nur mit den aktiven. Alles läuft lokal im Browser.</p>
       </header>
 
       <div class="grid-sep">
-        <!-- Upload -->
         <div class="drop" id="drop">
           <h2>Datei ablegen oder auswählen</h2>
           <p>Die Spalten werden nach dem Einlesen zugeordnet.</p>
@@ -354,7 +391,6 @@
         </div>
         <p class="err hidden" id="err"></p>
 
-        <!-- Settings -->
         <div class="panel panel-pad hidden" id="cfg">
           <div class="settings">
             <label class="field">
@@ -380,21 +416,15 @@
             </label>
           </div>
           <div class="actions">
-            <button class="btn" id="run">Abstände berechnen</button>
+            <button class="btn" id="run">Pronomen finden &amp; messen</button>
             <button class="btn ghost hidden" id="dl">Als CSV speichern</button>
           </div>
         </div>
 
-        <!-- Stats -->
         <div class="stats hidden" id="stats"></div>
 
-        <!-- Note -->
-        <div class="note hidden" id="warnNote">
-          <b>Hinweis:</b> Bei <b>PDEM / PRELAT / PPOS</b> sind Wortformen wie <i>der/die/das/ihr</i>
-          zugleich normale Artikel. Der nächstgelegene Treffer ist meist, aber nicht garantiert das echte Pronomen, diese Zeilen sind mit „prüfen“ markiert.
-        </div>
+        <div class="note hidden" id="warnNote"><b>Hinweis zur Koreferenz:</b> Das Tool findet alle <i>formal passenden</i> Pronomen, nicht nur die, die sich tatsächlich auf das Nomen beziehen. Prüfe jeden Beleg und <b>klicke Pronomen ab</b>, die sich auf eine andere Person beziehen. Bei <b>PDEM / PRELAT / PPOS</b> sind Formen wie <i>der/die/das/ihr</i> zugleich Artikel, solche Belege sind mit „prüfen“ markiert.</div>
 
-        <!-- Table -->
         <div class="tablewrap hidden" id="tablewrap">
           <table id="tbl">
             <thead></thead>
@@ -403,11 +433,10 @@
         </div>
       </div>
 
-      <footer>Lokale Verarbeitung im Browser | SheetJS für Excel | keine Server-Übertragung</footer>
+      <footer>SheetJS für Excel</footer>
     </div>
 
     <script>
-      /* ---------- Pronomen-Wortformen je Typ ---------- */
       const PRON = {
         PPER: ["er", "sie", "es", "ihn", "ihm", "ihr", "ihrer"],
         PPOS: ["sein", "seine", "seinem", "seinen", "seiner", "seines", "ihr", "ihre", "ihrem", "ihren", "ihrer", "ihres"],
@@ -417,13 +446,11 @@
         PINDEFINIT: ["man", "jemand", "niemand", "einer", "eine", "eines", "einem", "einen", "keiner", "etwas", "alle", "jeder"],
       };
       const ALL_PRON = [...new Set(Object.values(PRON).flat())];
-      const CHECK_TYPES = new Set(["PDEM", "PRELAT", "PRELATIV", "PPOS"]); // fehleranfällig > "prüfen"
+      const CHECK_TYPES = new Set(["PDEM", "PRELAT", "PRELATIV", "PPOS"]);
 
       let rows = [],
         headers = [],
         results = [];
-
-      /* ---------- Datei einlesen ---------- */
       const $ = (id) => document.getElementById(id);
       const drop = $("drop"),
         fileInput = $("file");
@@ -448,9 +475,9 @@
         if (ev.target.files[0]) handleFile(ev.target.files[0]);
       });
 
-      function showErr(msg) {
+      function showErr(m) {
         const e = $("err");
-        e.textContent = msg;
+        e.textContent = m;
         e.classList.remove("hidden");
       }
       function clearErr() {
@@ -460,7 +487,6 @@
       function handleFile(file) {
         clearErr();
         const reader = new FileReader();
-        const name = file.name.toLowerCase();
         reader.onload = (e) => {
           try {
             const data = new Uint8Array(e.target.result);
@@ -481,17 +507,15 @@
         reader.readAsArrayBuffer(file);
       }
 
-      /* ---------- Spaltenauswahl vorbereiten ---------- */
       function setupConfig() {
         const b = $("colBeleg"),
           p = $("colPtyp");
         b.innerHTML = "";
         p.innerHTML = "<option value='-1'>— keine —</option>";
         headers.forEach((h, i) => {
-          b.insertAdjacentHTML("beforeend", `<option value="${i}">${escapeHtml(h)}</option>`);
-          p.insertAdjacentHTML("beforeend", `<option value="${i}">${escapeHtml(h)}</option>`);
+          b.insertAdjacentHTML("beforeend", '<option value="' + i + '">' + escapeHtml(h) + "</option>");
+          p.insertAdjacentHTML("beforeend", '<option value="' + i + '">' + escapeHtml(h) + "</option>");
         });
-        // "Beleg" / "Pronomen" automatisch vorauswählen
         const bi = headers.findIndex((h) => /beleg|text|satz/i.test(h));
         const pi = headers.findIndex((h) => /pronom/i.test(h));
         b.value = bi >= 0 ? bi : headers.length > 1 ? 1 : 0;
@@ -499,51 +523,47 @@
         $("cfg").classList.remove("hidden");
       }
 
-      /* ---------- Tokeeeen yeh & Abstand ---------- */
       function tokenize(text) {
-        return String(text).match(/[A-Za-zÄÖÜäöüß]+/g) || [];
+        const re = /[A-Za-zÄÖÜäöüß]+/g,
+          out = [];
+        let m;
+        while ((m = re.exec(text)) !== null) out.push({ w: m[0], lc: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length });
+        return out;
       }
-      function distance(text, ptyp, ctrlSet, mode) {
-        const toks = tokenize(text).map((w) => w.toLowerCase());
-        const ctrlPos = [];
-        toks.forEach((w, i) => {
-          if (ctrlSet.has(w)) ctrlPos.push(i);
+
+      function analyze(text, ptyp, ctrlSet, mode) {
+        const toks = tokenize(text);
+        const ctrlIdx = [];
+        toks.forEach((t, i) => {
+          if (ctrlSet.has(t.lc)) ctrlIdx.push(i);
         });
-        if (!ctrlPos.length) return { gap: null, reason: "kein Controller" };
-
-        let cands;
-        if (ptyp && PRON[ptyp]) cands = new Set(PRON[ptyp]);
-        else cands = new Set(ALL_PRON); // kein/unbekannter Typ -> alle erlauben
-
-        const pronPos = [];
-        toks.forEach((w, i) => {
-          if (cands.has(w)) pronPos.push(i);
-        });
-        if (!pronPos.length) return { gap: null, reason: "kein Pronomen" };
-
-        let best = null,
-          bc = null,
-          bp = null;
-        for (const c of ctrlPos)
-          for (const pp of pronPos) {
-            if (pp === c) continue;
-            const d = Math.abs(pp - c);
+        if (!ctrlIdx.length) return { ctrlIdx: [], prons: [], reason: "kein Controller" };
+        const cands = ptyp && PRON[ptyp] ? new Set(PRON[ptyp]) : new Set(ALL_PRON);
+        const prons = [];
+        toks.forEach((t, i) => {
+          if (!cands.has(t.lc)) return;
+          if (ctrlSet.has(t.lc)) return;
+          let best = null,
+            bc = null;
+          for (const c of ctrlIdx) {
+            if (c === i) continue;
+            const d = Math.abs(i - c);
             const gap = mode === "inkl" ? d : d - 1;
             if (best === null || gap < best) {
               best = gap;
               bc = c;
-              bp = pp;
             }
           }
-        return { gap: best, ctrlIdx: bc, pronIdx: bp };
+          prons.push({ tokIdx: i, word: t.w, start: t.start, end: t.end, ctrlTok: bc, gap: best, on: true });
+        });
+        return { ctrlIdx, prons, reason: prons.length ? null : "kein Pronomen" };
       }
 
-      /* ---------- Berechnen ---------- */
       $("run").addEventListener("click", run);
       function run() {
-        const ci = +$("colBeleg").value;
-        const pi = +$("colPtyp").value;
-        const mode = $("mode").value;
+        const ci = +$("colBeleg").value,
+          pi = +$("colPtyp").value,
+          mode = $("mode").value;
         const ctrlSet = new Set(
           $("ctrl")
             .value.split(",")
@@ -555,9 +575,8 @@
           return;
         }
         clearErr();
-
         results = rows.map((r, idx) => {
-          const text = r[ci] ?? "";
+          const text = String(r[ci] ?? "");
           const ptypRaw =
             pi >= 0
               ? String(r[pi] ?? "")
@@ -565,86 +584,101 @@
                   .toUpperCase()
               : "";
           const ptyp = PRON[ptypRaw] ? ptypRaw : "";
-          const d = distance(text, ptyp, ctrlSet, mode);
-          let status = "hit";
-          if (d.gap === null) status = "none";
-          else if (CHECK_TYPES.has(ptypRaw)) status = "warn";
-          return { n: idx + 1, text, ptyp: ptypRaw, gap: d.gap, ctrlIdx: d.ctrlIdx, pronIdx: d.pronIdx, reason: d.reason, status };
+          const a = analyze(text, ptyp, ctrlSet, mode);
+          return { n: idx + 1, text, ptyp: ptypRaw, ctrlIdx: a.ctrlIdx, prons: a.prons, reason: a.reason, check: CHECK_TYPES.has(ptypRaw) };
         });
-
-        renderStats();
         renderTable();
+        recompute();
         $("dl").classList.remove("hidden");
-        $("warnNote").classList.toggle("hidden", !results.some((r) => r.status === "warn"));
+        $("warnNote").classList.toggle("hidden", !results.some((r) => r.check || r.prons.length > 1));
       }
 
-      /* ---------- Statistik ---------- */
-      function renderStats() {
-        const vals = results.filter((r) => r.gap !== null).map((r) => r.gap);
-        const mean = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
-        const sorted = [...vals].sort((a, b) => a - b);
-        const median = sorted.length ? (sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2) : 0;
+      function recompute() {
+        const active = [];
+        results.forEach((r) =>
+          r.prons.forEach((p) => {
+            if (p.on) active.push(p.gap);
+          }),
+        );
+        const belegeMitTreffer = results.filter((r) => r.prons.some((p) => p.on)).length;
+        const mean = active.length ? active.reduce((a, b) => a + b, 0) / active.length : 0;
+        const s = [...active].sort((a, b) => a - b);
+        const median = s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
         const cells = [
           ["Belege", results.length],
-          ["mit Treffer", vals.length],
-          ["ohne Treffer", results.length - vals.length],
-          ["Mittelwert", vals.length ? mean.toFixed(2) : "–"],
-          ["Median", vals.length ? median : "–"],
-          ["Min / Max", vals.length ? `${Math.min(...vals)} / ${Math.max(...vals)}` : "–"],
+          ["aktive Pronomen", active.length],
+          ["Belege m. Treffer", belegeMitTreffer],
+          ["Mittelwert", active.length ? mean.toFixed(2) : "–"],
+          ["Median", active.length ? median : "–"],
+          ["Min / Max", active.length ? Math.min(...active) + " / " + Math.max(...active) : "–"],
         ];
-        $("stats").innerHTML = cells.map(([k, v]) => `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+        $("stats").innerHTML = cells.map((c) => '<div class="stat"><div class="v">' + c[1] + '</div><div class="k">' + c[0] + "</div></div>").join("");
         $("stats").classList.remove("hidden");
       }
 
-      /* ---------- Tabelle ---------- */
       function renderTable() {
-        const thead = $("tbl").querySelector("thead");
-        const tbody = $("tbl").querySelector("tbody");
-        thead.innerHTML = `<tr>
-    <th class="num">#</th><th class="num">Abstand</th><th>Pron.-Typ</th>
-    <th>Status</th><th>Beleg</th></tr>`;
+        const thead = $("tbl").querySelector("thead"),
+          tbody = $("tbl").querySelector("tbody");
+        thead.innerHTML = '<tr><th class="num">#</th><th>Typ</th><th>Pronomen (Abstand) — klicken zum Ab-/Anwählen</th><th>Beleg</th></tr>';
         tbody.innerHTML = results
-          .map((r) => {
-            const tag = r.status === "hit" ? `<span class="tag hit">Treffer</span>` : r.status === "warn" ? `<span class="tag warn">prüfen</span>` : `<span class="tag none">kein ${r.reason === "kein Controller" ? "Nomen" : "Pronomen"}</span>`;
-            const gap = r.gap === null ? "—" : r.gap;
-            return `<tr>
-      <td class="num">${r.n}</td>
-      <td class="num dist">${gap}</td>
-      <td>${escapeHtml(r.ptyp || "—")}</td>
-      <td>${tag}</td>
-      <td class="beleg">${highlight(r)}</td>
-    </tr>`;
+          .map((r, ri) => {
+            let chips;
+            if (!r.prons.length) {
+              chips = '<span class="tag none">kein ' + (r.reason === "kein Controller" ? "Nomen" : "Pronomen") + "</span>";
+            } else {
+              chips = '<div class="prons">' + r.prons.map((p, pi) => '<span class="chip on" data-r="' + ri + '" data-p="' + pi + '"><span class="box"></span>' + escapeHtml(p.word) + '<span class="d">' + p.gap + "</span></span>").join("") + "</div>";
+            }
+            const typ = escapeHtml(r.ptyp || "—") + (r.check ? ' <span class="tag warn">prüfen</span>' : "");
+            return '<tr><td class="num">' + r.n + "</td><td>" + typ + "</td><td>" + chips + '</td><td class="beleg" id="beleg-' + ri + '">' + highlight(r) + "</td></tr>";
           })
           .join("");
+        tbody.querySelectorAll(".chip").forEach((ch) => {
+          ch.addEventListener("click", () => {
+            const ri = +ch.dataset.r,
+              pi = +ch.dataset.p;
+            const p = results[ri].prons[pi];
+            p.on = !p.on;
+            ch.classList.toggle("on", p.on);
+            ch.classList.toggle("off", !p.on);
+            $("beleg-" + ri).innerHTML = highlight(results[ri]);
+            recompute();
+          });
+        });
         $("tablewrap").classList.remove("hidden");
       }
 
-      /* markiert Controller + Target im Originaltext */
       function highlight(r) {
-        if (r.gap === null) return escapeHtml(truncate(r.text));
-        const re = /[A-Za-zÄÖÜäöüß]+/g;
-        let m,
-          idx = 0,
-          out = "",
+        if (!r.prons.length) return escapeHtml(truncate(r.text));
+        const toks = tokenize(r.text);
+        const ctrl = new Set(r.ctrlIdx);
+        const tgt = new Map();
+        r.prons.forEach((p) => tgt.set(p.tokIdx, p.on));
+        let out = "",
           last = 0;
-        while ((m = re.exec(r.text)) !== null) {
-          out += escapeHtml(r.text.slice(last, m.index));
-          let w = escapeHtml(m[0]);
-          if (idx === r.ctrlIdx) w = `<mark class="ctrl">${w}</mark>`;
-          else if (idx === r.pronIdx) w = `<mark class="tgt">${w}</mark>`;
+        toks.forEach((t, i) => {
+          out += escapeHtml(r.text.slice(last, t.start));
+          let w = escapeHtml(t.w);
+          if (ctrl.has(i)) w = '<mark class="ctrl">' + w + "</mark>";
+          else if (tgt.has(i)) w = '<mark class="tgt' + (tgt.get(i) ? "" : " off") + '">' + w + "</mark>";
           out += w;
-          last = m.index + m[0].length;
-          idx++;
-        }
+          last = t.end;
+        });
         out += escapeHtml(r.text.slice(last));
         return out;
       }
 
-      /* ---------- CSV-Export ---------- */
       $("dl").addEventListener("click", () => {
-        const head = ["Nr", "Pronomen_Typ", "Abstand_Woerter", "Status", "Beleg"];
-        const lines = [head, ...results.map((r) => [r.n, r.ptyp || "", r.gap === null ? "" : r.gap, r.status === "hit" ? "Treffer" : r.status === "warn" ? "pruefen" : "kein Treffer", r.text])];
-        const csv = "\uFEFF" + lines.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+        const head = ["Beleg_Nr", "Pronomen_Typ", "Pronomen", "Abstand", "Status", "Beleg"];
+        const lines = [head];
+        results.forEach((r) => {
+          const actives = r.prons.filter((p) => p.on);
+          if (!actives.length) {
+            lines.push([r.n, r.ptyp || "", "", "", r.prons.length ? "alle abgewaehlt" : "kein Treffer", r.text]);
+          } else {
+            actives.forEach((p) => lines.push([r.n, r.ptyp || "", p.word, p.gap, r.check ? "pruefen" : "Treffer", r.text]));
+          }
+        });
+        const csv = "\uFEFF" + lines.map((row) => row.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\r\n");
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -653,7 +687,6 @@
         URL.revokeObjectURL(a.href);
       });
 
-      /* ---------- Helfer ---------- */
       function escapeHtml(s) {
         return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
       }
